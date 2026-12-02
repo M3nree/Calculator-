@@ -2,7 +2,7 @@ name: Build IPA
 on: [workflow_dispatch]
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -12,11 +12,9 @@ jobs:
           mkdir -p www
           rsync -av --exclude='www' --exclude='.git' --exclude='.github' ./ www/
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/ios
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/ios@6
           npx cap init "Calculator" "com.m3nree.calculator" --web-dir=www
-          npx cap add ios || true
-          sed -i '' "s/platform :ios, '.*'/platform :ios, '16.0'/" ios/App/Podfile
-          cd ios/App && pod install && cd ../..
+          npx cap add ios
           xcodebuild -workspace ios/App/App.xcworkspace \
             -scheme App \
             -configuration Release \
@@ -34,3 +32,4 @@ jobs:
         with:
           name: app-ipa
           path: app.ipa
+
