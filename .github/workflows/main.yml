@@ -14,8 +14,18 @@ jobs:
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/ios
           npx cap init "Calculator" "com.m3nree.calculator" --web-dir=www
-          npx cap add ios
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -archivePath build/App.xcarchive archive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY=""
+          npx cap add ios || true
+          sed -i '' "s/platform :ios, '.*'/platform :ios, '16.0'/" ios/App/Podfile
+          cd ios/App && pod install && cd ../..
+          xcodebuild -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath build/App.xcarchive \
+            archive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
           mkdir -p Payload
           cp -r build/App.xcarchive/Products/Applications/App.app Payload/
           zip -r app.ipa Payload
@@ -23,4 +33,3 @@ jobs:
         with:
           name: app-ipa
           path: app.ipa
-
